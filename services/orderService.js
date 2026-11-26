@@ -1,4 +1,5 @@
 import { pool } from "../config/database.js";
+import { listOrdersWithLinesByUserId } from "../data/orders.js";
 import {
   createBadRequestError,
   createConflictError,
@@ -42,7 +43,21 @@ function mergeOrderLineItems(items) {
   }));
 }
 
-function buildCreatedOrderResponse(orderRow, lines, subtotal, deliveryFee) {
+function summarizeOrderLines(lines) {
+  const normalizedLines = lines.map((line) => ({
+    product_id: line.product_id,
+    qty: line.qty,
+    unit_price: line.unit_price,
+  }));
+  const subtotal = normalizedLines.reduce(
+    (sum, line) => sum + line.qty * line.unit_price,
+    0,
+  );
+  return { lines: normalizedLines, subtotal };
+}
+
+function buildOrderSummary(orderRow, lines, deliveryFee) {
+  const { lines: normalizedLines, subtotal } = summarizeOrderLines(lines);
   return {
     id: orderRow.id,
     status: orderRow.status,
@@ -50,15 +65,39 @@ function buildCreatedOrderResponse(orderRow, lines, subtotal, deliveryFee) {
     address: orderRow.address,
     id_area: orderRow.id_area,
     created_at: orderRow.created_at,
-    lines: lines.map((line) => ({
-      product_id: line.product_id,
-      qty: line.qty,
-      unit_price: line.unit_price,
-    })),
+    lines: normalizedLines,
     subtotal,
     delivery_fee: deliveryFee,
     total: subtotal + deliveryFee,
   };
+}
+
+function buildCreatedOrderResponse(orderRow, lines, subtotal, deliveryFee) {
+  return buildOrderSummary(orderRow, lines, deliveryFee);
+}
+
+function deliveryFeeForOrderRow(orderRow) {
+  if (orderRow.delivery_mode !== "delivery") {
+    return 0;
+  }
+  return orderRow.area_fee ?? 0;
+}
+
+export async function listOrdersForAuthenticatedUser(authenticatedUserId, {
+  limit,
+}) {
+  const orderRows = await listOrdersWithLinesByUserId(
+    authenticatedUserId,
+    limit,
+  );
+
+  return orderRows.map((orderRow) =>
+    buildOrderSummary(
+      orderRow,
+      orderRow.lines,
+      deliveryFeeForOrderRow(orderRow),
+    ),
+  );
 }
 
 export async function createOrder(orderBody, authenticatedUserId) {

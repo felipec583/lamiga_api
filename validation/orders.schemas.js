@@ -1,5 +1,22 @@
 import { z } from "zod";
 
+const defaultOrderHistoryLimit = 15;
+const maxOrderHistoryLimit = 50;
+
+export const listOrdersQuerySchema = z.object({
+  limit: z
+    .preprocess(
+      (value) => {
+        if (value === undefined || value === null || value === "") {
+          return defaultOrderHistoryLimit;
+        }
+        return value;
+      },
+      z.coerce.number().int().positive().max(maxOrderHistoryLimit),
+    )
+    .default(defaultOrderHistoryLimit),
+});
+
 const orderLineItemSchema = z.object({
   product_id: z.coerce.number().int().positive(),
   qty: z.coerce.number().int().positive(),
