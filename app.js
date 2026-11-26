@@ -8,6 +8,7 @@ import { requestLogger } from "./middleware/requestLogger.js";
 import { authRouter } from "./routes/authRoutes.js";
 import { areasRouter, productsRouter } from "./routes/catalogRoutes.js";
 import { healthRouter } from "./routes/healthRoutes.js";
+import { ordersRouter } from "./routes/orderRoutes.js";
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.use("/health", healthRouter);
 app.use("/auth", authRouter);
 app.use("/products", productsRouter);
 app.use("/areas", areasRouter);
+app.use("/orders", ordersRouter);
 
 app.use((request, response, next) => {
   next(
