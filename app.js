@@ -9,6 +9,7 @@ import { authRouter } from "./routes/authRoutes.js";
 import { areasRouter, productsRouter } from "./routes/catalogRoutes.js";
 import { healthRouter } from "./routes/healthRoutes.js";
 import { ordersRouter } from "./routes/orderRoutes.js";
+import { usersRouter } from "./routes/usersRoutes.js";
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.use("/auth", authRouter);
 app.use("/products", productsRouter);
 app.use("/areas", areasRouter);
 app.use("/orders", ordersRouter);
+app.use("/users", usersRouter);
 
 app.use((request, response, next) => {
   next(

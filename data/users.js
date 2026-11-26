@@ -47,3 +47,30 @@ export function toPublicUser(row) {
     created_at: row.created_at,
   };
 }
+
+export async function updateUserProfile(userId, { name, address }) {
+  const setClauses = [];
+  const queryValues = [];
+
+  if (name !== undefined) {
+    queryValues.push(name);
+    setClauses.push(`name = $${queryValues.length}`);
+  }
+
+  if (address !== undefined) {
+    queryValues.push(address);
+    setClauses.push(`address = $${queryValues.length}`);
+  }
+
+  queryValues.push(userId);
+
+  const result = await pool.query(
+    `UPDATE users
+     SET ${setClauses.join(", ")}
+     WHERE id = $${queryValues.length}
+     RETURNING ${publicUserColumns}`,
+    queryValues,
+  );
+
+  return result.rows[0] ?? null;
+}
