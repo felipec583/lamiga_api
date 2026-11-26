@@ -6,6 +6,7 @@ import { createNotFoundError } from "./errors/AppError.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { authRouter } from "./routes/authRoutes.js";
+import { areasRouter, productsRouter } from "./routes/catalogRoutes.js";
 import { healthRouter } from "./routes/healthRoutes.js";
 
 const app = express();
@@ -25,6 +26,8 @@ if (env.corsOrigin) {
 
 app.use("/health", healthRouter);
 app.use("/auth", authRouter);
+app.use("/products", productsRouter);
+app.use("/areas", areasRouter);
 
 app.use((request, response, next) => {
   next(
