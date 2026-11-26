@@ -9,3 +9,8 @@ export const registerBodySchema = z.object({
   password: z.string().min(8).max(128),
   address: z.string().trim().max(500).optional(),
 });
+
+export const loginBodySchema = z.object({
+  email: z.string().trim().pipe(z.email().max(255)),
+  password: z.string().min(8).max(128),
+});

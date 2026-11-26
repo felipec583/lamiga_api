@@ -11,6 +11,23 @@ export async function findUserByEmail(email) {
   return result.rows[0] ?? null;
 }
 
+export async function findUserForLoginByEmail(email) {
+  const result = await pool.query(
+    `SELECT id, name, email, password, address, created_at
+     FROM users WHERE email = $1`,
+    [email],
+  );
+  return result.rows[0] ?? null;
+}
+
+export async function findUserById(userId) {
+  const result = await pool.query(
+    `SELECT ${publicUserColumns} FROM users WHERE id = $1`,
+    [userId],
+  );
+  return result.rows[0] ?? null;
+}
+
 export async function insertUser({ name, email, passwordHash, address }) {
   const result = await pool.query(
     `INSERT INTO users (name, email, password, address)
