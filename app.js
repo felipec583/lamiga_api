@@ -2,9 +2,10 @@ import express from "express";
 import cors from "cors";
 
 import { env } from "./config/env.js";
-import { notFound } from "./errors/AppError.js";
+import { createNotFoundError } from "./errors/AppError.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { requestLogger } from "./middleware/requestLogger.js";
+import { authRouter } from "./routes/authRoutes.js";
 import { healthRouter } from "./routes/healthRoutes.js";
 
 const app = express();
@@ -23,9 +24,12 @@ if (env.corsOrigin) {
 }
 
 app.use("/health", healthRouter);
+app.use("/auth", authRouter);
 
 app.use((request, response, next) => {
-  next(notFound(`No route for ${request.method} ${request.path}`));
+  next(
+    createNotFoundError(`No route for ${request.method} ${request.path}`),
+  );
 });
 
 app.use(errorHandler);

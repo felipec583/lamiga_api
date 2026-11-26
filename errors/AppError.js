@@ -7,18 +7,21 @@ export class AppError extends Error {
   }
 }
 
-export function notFound(message = "Not found") {
+export function createNotFoundError(message = "Not found") {
   return new AppError(message, { statusCode: 404, code: "not_found" });
 }
 
-export function badRequest(message, code = "bad_request") {
+export function createBadRequestError(message, code = "bad_request") {
   return new AppError(message, { statusCode: 400, code });
 }
 
-export function unauthorized(message = "Unauthorized", code = "unauthorized") {
+export function createUnauthorizedError(
+  message = "Unauthorized",
+  code = "unauthorized",
+) {
   return new AppError(message, { statusCode: 401, code });
 }
 
-export function conflict(message, code = "conflict") {
+export function createConflictError(message, code = "conflict") {
   return new AppError(message, { statusCode: 409, code });
 }

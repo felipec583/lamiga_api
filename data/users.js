@@ -1,0 +1,32 @@
+import { pool } from "../config/database.js";
+
+const publicUserColumns =
+  "id, name, email, address, created_at";
+
+export async function findUserByEmail(email) {
+  const result = await pool.query(
+    `SELECT id FROM users WHERE email = $1`,
+    [email],
+  );
+  return result.rows[0] ?? null;
+}
+
+export async function insertUser({ name, email, passwordHash, address }) {
+  const result = await pool.query(
+    `INSERT INTO users (name, email, password, address)
+     VALUES ($1, $2, $3, $4)
+     RETURNING ${publicUserColumns}`,
+    [name, email, passwordHash, address ?? null],
+  );
+  return result.rows[0];
+}
+
+export function toPublicUser(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    address: row.address,
+    created_at: row.created_at,
+  };
+}
