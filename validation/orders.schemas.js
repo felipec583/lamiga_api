@@ -3,6 +3,18 @@ import { z } from "zod";
 const defaultOrderHistoryLimit = 15;
 const maxOrderHistoryLimit = 50;
 
+export const orderIdRouteParamSchema = z.object({
+  orderId: z.coerce.number().int().positive(),
+});
+
+export const getOrderQuerySchema = z.object({
+  guest_email: z
+    .string()
+    .trim()
+    .pipe(z.email().max(255))
+    .optional(),
+});
+
 export const listOrdersQuerySchema = z.object({
   limit: z
     .preprocess(

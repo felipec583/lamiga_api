@@ -1,9 +1,13 @@
 import { pool } from "../config/database.js";
-import { listOrdersWithLinesByUserId } from "../data/orders.js";
+import {
+  findOrderWithLinesById,
+  listOrdersWithLinesByUserId,
+} from "../data/orders.js";
 import {
   createBadRequestError,
   createConflictError,
   createNotFoundError,
+  createUnauthorizedError,
 } from "../errors/AppError.js";
 
 function normalizeGuestEmail(email) {
@@ -81,6 +85,56 @@ function deliveryFeeForOrderRow(orderRow) {
     return 0;
   }
   return orderRow.area_fee ?? 0;
+}
+
+function assertCallerMayReadOrder(orderRow, authenticatedUserId, guestEmail) {
+  if (orderRow.user_id) {
+    if (!authenticatedUserId) {
+      throw createUnauthorizedError(
+        "Bearer token required for this order",
+        "missing_token",
+      );
+    }
+    if (authenticatedUserId !== orderRow.user_id) {
+      throw createUnauthorizedError(
+        "This order belongs to another user",
+        "forbidden_order",
+      );
+    }
+    return;
+  }
+
+  if (!guestEmail) {
+    throw createBadRequestError(
+      "guest_email is required for guest order lookup",
+      "guest_email_required",
+    );
+  }
+
+  if (
+    normalizeGuestEmail(guestEmail) !==
+    normalizeGuestEmail(orderRow.guest_email ?? "")
+  ) {
+    throw createUnauthorizedError(
+      "This order does not match the provided guest email",
+      "forbidden_order",
+    );
+  }
+}
+
+export async function getOrderById(orderId, authenticatedUserId, guestEmail) {
+  const orderRow = await findOrderWithLinesById(orderId);
+  if (!orderRow) {
+    throw createNotFoundError("Order not found");
+  }
+
+  assertCallerMayReadOrder(orderRow, authenticatedUserId, guestEmail);
+
+  return buildOrderSummary(
+    orderRow,
+    orderRow.lines,
+    deliveryFeeForOrderRow(orderRow),
+  );
 }
 
 export async function listOrdersForAuthenticatedUser(authenticatedUserId, {

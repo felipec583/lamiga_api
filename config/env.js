@@ -17,4 +17,12 @@ export const env = {
   jwtSecret: requiredEnvironmentVariable("JWT_SECRET"),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? "7d",
   corsOrigin: process.env.CORS_ORIGIN,
+  stripeSecretKey: requiredEnvironmentVariable("STRIPE_SECRET_KEY"),
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+  stripeCheckoutSuccessUrl: requiredEnvironmentVariable(
+    "STRIPE_CHECKOUT_SUCCESS_URL",
+  ),
+  stripeCheckoutCancelUrl: requiredEnvironmentVariable(
+    "STRIPE_CHECKOUT_CANCEL_URL",
+  ),
 };
