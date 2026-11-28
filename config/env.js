@@ -1,6 +1,11 @@
+import { existsSync } from "node:fs";
 import { loadEnvFile } from "node:process";
+import { resolve } from "node:path";
 
-loadEnvFile();
+const dotEnvPath = resolve(process.cwd(), ".env");
+if (existsSync(dotEnvPath)) {
+  loadEnvFile(dotEnvPath);
+}
 
 function requiredEnvironmentVariable(variableName) {
   const value = process.env[variableName];
