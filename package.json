@@ -7,7 +7,7 @@
     "dev": "node app.js",
     "db:schema": "node scripts/apply-sql-file.js schema",
     "db:seed": "node scripts/apply-sql-file.js seed",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test services/stripeCheckoutUrls.test.js"
   },
   "keywords": [],
   "author": "",

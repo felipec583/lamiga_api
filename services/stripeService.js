@@ -8,6 +8,7 @@ import {
   createUnauthorizedError,
 } from "../errors/AppError.js";
 import { computeOrderTotalAmount } from "./paymentService.js";
+import { buildStripeCheckoutRedirectUrls } from "./stripeCheckoutUrls.js";
 
 let stripeClient;
 
@@ -16,11 +17,6 @@ function getStripeClient() {
     stripeClient = new Stripe(env.stripeSecretKey);
   }
   return stripeClient;
-}
-
-function appendCheckoutSessionQueryUrl(baseUrl, queryPart) {
-  const separator = baseUrl.includes("?") ? "&" : "?";
-  return `${baseUrl}${separator}${queryPart}`;
 }
 
 function assertCallerMayPayForOrder(orderRow, authenticatedUserId) {
@@ -43,6 +39,7 @@ function assertCallerMayPayForOrder(orderRow, authenticatedUserId) {
 export async function createCheckoutSessionForOrder(
   orderId,
   authenticatedUserId,
+  { mobileClient = false } = {},
 ) {
   const orderRow = await findOrderWithLinesById(orderId);
   if (!orderRow) {
@@ -63,17 +60,12 @@ export async function createCheckoutSessionForOrder(
     throw createBadRequestError("Invalid order total", "invalid_order_total");
   }
 
-  const successUrl = appendCheckoutSessionQueryUrl(
-    appendCheckoutSessionQueryUrl(
-      env.stripeCheckoutSuccessUrl,
-      `order_id=${orderId}`,
-    ),
-    "session_id={CHECKOUT_SESSION_ID}",
-  );
-  const cancelUrl = appendCheckoutSessionQueryUrl(
-    env.stripeCheckoutCancelUrl,
-    `order_id=${orderId}`,
-  );
+  const { successUrl, cancelUrl } = buildStripeCheckoutRedirectUrls({
+    successBaseUrl: env.stripeCheckoutSuccessUrl,
+    cancelBaseUrl: env.stripeCheckoutCancelUrl,
+    orderId,
+    mobileClient,
+  });
 
   const checkoutSession = await getStripeClient().checkout.sessions.create({
     mode: "payment",
